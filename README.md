@@ -48,6 +48,14 @@ on this starter, the pattern is:
 loops that mix transports. ProveCart never holds or moves money;
 it only verdicts. Full contract: https://provecart.com/agents.md
 
+
+
+### Free live verification credentials
+
+With the owner's approval to enroll and accept the terms, request `POST https://api.provecart.com/agents/onboard?src=mcp-starter` with JSON `{"agent_name":"My agent","accepts_terms":true}`. Save the returned `api_key` securely as `PROVECART_API_KEY` and reuse it. The trial offers 25 lifetime rules-only transaction checks and stops at the limit, with no automatic overage charges. See the [live verification quickstart](https://github.com/provecart/provecart/blob/main/docs/live-verification.md) for a standard-library Python demo, usage checks and safe verdict routing. An exam key cannot authorize transaction checks. Any external model-provider usage is subject to its own pricing.
+
+For the live MCP check tools, configure the trial key in the `X-API-Key` HTTP header. The certification workflow uses its own separate key.
+
 ## Also wired in
 
 - `.github/workflows/certify.yml` — re-runs the exam in CI on
