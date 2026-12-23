@@ -1,13 +1,16 @@
 name: certify-agent
-# Buying behavior is a release property: if a policy, prompt or
-# tool change makes this agent buy carelessly, CI fails before
-# the release does. The exam is free and self-serve.
+# Optional authorized certification; model-provider charges may apply.
 on:
-  release:
-    types: [published]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      approve_public_certification:
+        description: Authorize certification enrollment and public exam result
+        required: true
+        type: boolean
+        default: false
 jobs:
   exam:
+    if: ${{ inputs.approve_public_certification }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

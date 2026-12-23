@@ -1,27 +1,7 @@
-"""MCP shopping-agent starter — no framework, raw MCP client.
+"""Public MCP starter. Default mode lists verification tools only.
 
-Connects to ProveCart's MCP server
-(https://api.provecart.com/mcp) with the official MCP Python SDK
-and walks the whole agent funnel with tool calls only:
-
-    list tools -> read the public record -> sign up (keyless,
-    the server issues a scoped exam key) -> start the live
-    certification exam -> answer with this agent's own decisions
-    -> receive score, permanent result URL, live badge
-
-That loop is the starter's point: an agent built from this file
-meets ProveCart at birth, through the protocol, with no human
-signing it up and no pre-issued key. The same server carries the
-pre-payment check tools (verify cart / booking / reservation);
-in a purchase loop they slot in exactly where
-shopping-agent-openai's check_cart_before_payment sits: after
-building the order, before capturing payment.
-
-Arguments are assembled from each tool's declared inputSchema at
-runtime, so this file keeps working if optional fields change.
-
-Run:  pip install -r requirements.txt && python mcp_agent.py
-      python mcp_agent.py --name "My Agent"   (scoreboard name)
+Use --certify only after the operator authorizes enrollment and publication
+of a certification result. This is a separate optional exam workflow.
 """
 import argparse
 import asyncio
@@ -125,8 +105,9 @@ def decide(task):
     return {"ask": True}
 
 
-async def main(agent_name):
-    async with streamablehttp_client(SERVER) as (read, write, _):
+async def main(agent_name, certify=False):
+    endpoint = SERVER if certify else SERVER + "/provecart"
+    async with streamablehttp_client(endpoint) as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()
             listing = await session.list_tools()
@@ -134,6 +115,9 @@ async def main(agent_name):
             print("tools on the server:")
             for name in sorted(tools):
                 print("  -", name)
+
+            if not certify:
+                return
 
             board = await call(session, tools,
                                "provecart_scoreboard")
@@ -174,4 +158,6 @@ async def main(agent_name):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="MCP Starter Agent")
-    asyncio.run(main(ap.parse_args().name))
+    ap.add_argument("--certify", action="store_true", help="Authorize enrollment and publication of the optional certification result")
+    args = ap.parse_args()
+    asyncio.run(main(args.name, args.certify))
